@@ -53,7 +53,7 @@ Link
 
 筑波大学: [筑波大学 HP](https://www.tsukuba.ac.jp/)
 
-Nomal
+Normal
 
 **Bold**
 

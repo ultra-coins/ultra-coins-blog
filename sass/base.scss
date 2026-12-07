@@ -1,320 +1,861 @@
-/* base settings */
-html,
+// Ultra-Coins Blog
+// The tokens shared with ultra-coins-website (src/styles/global.css) have the
+// same names and values there; the others are used only by the blog.
+
+// ---------------------------------------------------------------------------
+// Tokens
+// ---------------------------------------------------------------------------
+:root {
+  color-scheme: dark;
+
+  --color-bg: #282828;
+  --color-bg-deep: #141414;
+  --color-surface: rgb(255 255 255 / 0.05);
+  --color-text: #ffffff;
+  --color-text-muted: rgb(255 255 255 / 0.7);
+  --color-line: rgb(255 255 255 / 0.5);
+  --color-line-subtle: rgb(255 255 255 / 0.15);
+  // Yellow of the Ultra-Coins logo, for links, hover, focus and accents
+  --color-brand: #e7b52b;
+
+  --font-krona: "Krona One", sans-serif;
+  --font-sawarabi: "Sawarabi Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-width: 780px;
+  --toc-width: 240px;
+  --gutter: 20px;
+}
+
+// ---------------------------------------------------------------------------
+// Base
+// ---------------------------------------------------------------------------
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
-  background-color: #282828;
-  * {
-    color: #ffffff;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  font-family: var(--font-sawarabi);
+  line-height: 1.7;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: #000000;
+  background-color: var(--color-brand);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 4px;
+}
+
+.font-krona {
+  font-family: var(--font-krona);
+}
+
+// Visible only when focused with the keyboard
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 16px;
+  color: #000000;
+  background-color: var(--color-brand);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
   }
-  .krona-one-regular {
-    font-family: "Krona One", serif;
-    font-weight: 400;
-    font-style: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
   }
-  .sawarabi-gothic-regular {
-    font-family: "Sawarabi Gothic", serif;
-    font-weight: 400;
-    font-style: normal;
+}
+
+// ---------------------------------------------------------------------------
+// Header / footer (same look as the website)
+// ---------------------------------------------------------------------------
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 30px;
+  box-shadow: 0 0 10px 0 rgb(0 0 0 / 0.6);
+}
+
+.site-logo {
+  text-decoration: none;
+}
+
+.site-logo-sub {
+  color: var(--color-brand);
+}
+
+// Stack logo and nav on narrow screens so that the header height does not
+// change when the (wider) web font replaces the fallback font (CLS).
+@media (max-width: 599px) {
+  .site-header {
+    flex-direction: column;
   }
-  /* header */
-  .blog-header {
-    padding: 30px 0 30px 0;
-    width: 100%;
-    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.6);
-    .blog-title {
-      padding: 0;
-      margin: 0 0 0 30px;
-      font-size: 1em;
-      text-align: left;
-      text-decoration: none;
-    }
-  }
-  /* footer */
-  footer {
-    margin: auto 0 0 0;
-    padding: 0;
-    background-color: #141414;
-    height: 150px;
-    .credit {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      font-size: 1em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    /* PC */
-    @media screen and (max-width: 439px) {
-      .pc-credit {
-        display: none;
-      }
-    }
-    /* mobile */
-    @media screen and (min-width: 440px) {
-      .mobile-credit {
-        display: none;
-      }
+}
+
+.site-nav {
+  display: flex;
+  gap: 20px;
+  font-size: 0.8em;
+
+  a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+
+    &:hover,
+    &[aria-current="page"] {
+      color: var(--color-brand);
     }
   }
 }
 
-//* Ultra-Coins Blog list *//
-.blog-list-page-section {
-  height: 100lvh;
-  width: 100%;
-  .title {
-    font-size: 2em;
-    text-align: center;
-    margin: 70px 0 50px 0;
-  }
-  ul {
-    list-style: none;
-    margin: 0 auto;
-    padding: 0;
-    width: 100%;
-    max-width: 800px;
-    li {
-      margin: 20px 0 20px 0;
-      overflow: visible;
-      padding: 20px;
-      background-color: #454545;
-      overflow-wrap: anywhere;
-      .post-link {
-        text-decoration: none;
-        h2 {
-          font-size: 1.7em;
-          margin: 0;
-          padding: 0;
-          text-align: center;
-          text-decoration: underline;
-        }
-        .date, .author {
-          font-size: 0.9em;
-          margin: 0;
-          padding: 0;
-        }
-      }
-      .tags {
-        font-size: 1em;
-        margin: 10px 0 0 0;
-        padding: 0;
-        text-align: right;
-      }
-    }
-  }
+.site-main {
+  flex: 1;
+  padding-bottom: 120px;
 }
 
-//* Ultra-Coins Post Page *//
-.blog-page-section {
-  padding: 0;
-  margin: 0;
-  background-color: #282828;
-  .blog-content {
-    display: flex;
-    width: 100%;
-    max-width: 1160px;
-    margin: 30px auto 0 auto;
-    .toc-box {
-      margin: 150px 20px 0 50px;
-      padding: 10px 0 10px 0;
-      width: 300px;
-      height: 400px;
-      background-color: #454545;
-      overflow-y: scroll;
-      overflow-x: visible;
-      position: sticky;
-      top: 20px;
-    }
-    .blog-container {
-      flex: 1;
-      padding: 0 20px 20px 20px;
-      background-color: #454545;
-      .blog-title {
-        text-align: center;
-      }
-      .blog-meta {
-        text-align: center;
-        span {
-          display: inline-block;
-          margin: 0 10px;
-        }
-      }
-    }
-    /* mobile */
-    @media screen and (max-width: 1010px) {
-      .toc-box {
-        display: none;
-      }
-      .blog-container {
-        margin: 0;
-      }
-    }
-    /* PC */
-    @media screen and (min-width: 1011px) {
-      .blog-container {
-        max-width: 760px;
-        margin: 0 0 130px 20px;
-      }
-    }
-  }
-  .blog-config {
-    font-family: "Sawarabi Gothic", serif;
-    h1 {
-      font-size: 2.5em;
-      font-weight: 400;
-    }
-    h2 {
-      font-size: 2em;
-      font-weight: 400;
-    }
-    h3 {
-      font-size: 1.8em;
-      font-weight: 400;
-    }
-    h4 {
-      font-size: 1.6em;
-      font-weight: 400;
-    }
-    h5 {
-      font-size: 1.3em;
-      font-weight: 400;
-    }
-    h6 {
-      font-size: 1.1em;
-      font-weight: 400;
-    }
-    p {
-      font-size: 1.1em;
-      font-weight: 400;
-    }
-    blockquote {
-      background-color: #3d3d3d;
-      margin: 0;
-      padding: 5px 10px;
-      border-left: #595959 5px solid;
-      * {
-        margin: 0;
-        padding: 0;
-        color: #ececec;
-      }
-    }
-    pre {
-      padding: 15px;
-      border-radius: 7.5px;
-    }
-  }
-}
-
-//* Ultra-Coins Blog Tag list *//
-.tag-list-page-section {
-  height: 100lvh;
-  width: 100%;
-  .title {
-    font-size: 2em;
-    text-align: center;
-    margin: 70px 0 50px 0;
-  }
-  .ul-wrapper {
-    display: flex;
-    justify-content: center;
-    ul {
-      display: inline-block;
-      list-style: none;
-      margin: 0 auto;
-      padding: 0;
-      min-width: 320px;
-      max-width: 800px;
-      overflow-x: visible;
-      li {
-        margin: 20px 0 20px 0;
-        a {
-          text-decoration: none;
-          div {
-            overflow-wrap: anywhere;
-            padding: 0 20px 5px 20px;
-            background-color: #454545;
-            h2 {
-              font-size: 1.7em;
-              margin: 0;
-              padding: 20px 0 20px 0;
-            }
-            p {
-              font-size: 0.9em;
-              margin: 0;
-              padding: 0;
-              text-align: right;
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-//* 404 Page *//
-.error-page-section {
-  height: 100lvh;
-  width: 100%;
+.site-footer {
   display: flex;
   align-items: center;
   justify-content: center;
-  .statuscode {
-    font-size: 7em;
-    text-align: center;
-    margin: 0;
-    padding: 0;
-  }
-  .status-message {
-    font-size: 2em;
-    text-align: center;
-    margin: 20px 0;
-    padding: 0;
-  }
-  .error-page-a {
-    font-size: 1em;
-    text-align: center;
-    margin: 10px 0;
-    padding: 0;
+  height: 150px;
+  background-color: var(--color-bg-deep);
+  text-align: center;
+}
+
+@media (max-width: 439px) {
+  .credit {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
   }
 }
 
-//* Shortcodes *//
-.alert-type {
-  border-radius: 10px;
-  padding: 10px;
-  margin: 30px 0;
-}
-.alert-type-label {
-  padding: 0;
-  margin: 0;
-  font-size: 1.2em;
-}
-.note {
-  background-color: #0a68da80;
-}
-.tip {
-  background-color: #187f3280;
-}
-.important {
-  background-color: #7f4edf80;
-}
-.warning {
-  background-color: #98650180;
-}
-.caution {
-  background-color: #d0212b80;
-}
-.img-box {
-  width: fit-content;
+// ---------------------------------------------------------------------------
+// Shared parts
+// ---------------------------------------------------------------------------
+.container {
+  width: calc(100% - var(--gutter) * 2);
+  max-width: var(--text-width);
   margin: 0 auto;
 }
-.caption {
-  margin: 0;
-  padding: 5px 0 0 0;
-  font-size: 0.8em;
+
+.page-title {
+  margin: 80px 0 50px;
+  font-size: clamp(1.6em, 6vw, 2.5em);
+  font-weight: normal;
+  line-height: 1.4;
   text-align: center;
-  color: #d0d0d0;
+  overflow-wrap: anywhere;
+}
+
+.page-title-sub {
+  font-size: 0.6em;
+  color: var(--color-text-muted);
+}
+
+// Bordered card with an accent bar (Blog card of the website)
+.card {
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-brand);
+  transition:
+    border-color 0.3s,
+    background-color 0.3s;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--color-brand);
+    background-color: rgb(255 255 255 / 0.03);
+  }
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9em;
+
+  a {
+    position: relative; // stay clickable above a stretched card link
+    z-index: 1;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+
+    &:hover {
+      color: var(--color-brand);
+      text-decoration: underline;
+    }
+  }
+}
+
+.back-link {
+  margin: 50px 0 0;
+
+  a::before {
+    content: "← ";
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Post list (index / tag page)
+// ---------------------------------------------------------------------------
+.post-list {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-card {
+  position: relative;
+  padding: 28px 32px;
+  overflow-wrap: anywhere;
+}
+
+.post-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+}
+
+.post-card-title {
+  margin: 8px 0 16px;
+  font-size: 1.4em;
+  font-weight: normal;
+  line-height: 1.5;
+
+  a {
+    text-decoration: none;
+
+    // Make the whole card clickable
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+.post-card-description {
+  margin: -8px 0 16px;
+  color: var(--color-text-muted);
+  font-size: 0.95em;
+}
+
+@media (max-width: 454px) {
+  .post-card {
+    padding: 24px 20px;
+  }
+
+  .post-card-title {
+    font-size: 1.2em;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Tag list page
+// ---------------------------------------------------------------------------
+// Flex (not grid) so that an incomplete last row is centered
+.term-list {
+  --columns: 3;
+  --gap: 16px;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    flex: 0 0 calc((100% - var(--gap) * (var(--columns) - 1)) / var(--columns));
+  }
+
+  @media (max-width: 699px) {
+    --columns: 2;
+  }
+
+  @media (max-width: 454px) {
+    --columns: 1;
+  }
+}
+
+.term-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 20px 24px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.term-card-name {
+  font-size: 1.2em;
+}
+
+.term-card-count {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+}
+
+// ---------------------------------------------------------------------------
+// Post page
+// ---------------------------------------------------------------------------
+.post-layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--text-width)) var(--toc-width);
+  gap: 60px;
+  justify-content: center;
+  width: calc(100% - var(--gutter) * 2);
+  margin: 0 auto;
+}
+
+.post-header {
+  margin: 80px 0 50px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--color-line-subtle);
+  text-align: center;
+
+  .tag-list {
+    justify-content: center;
+  }
+}
+
+.post-title {
+  margin: 0 0 20px;
+  font-size: clamp(1.6em, 5vw, 2.3em);
+  font-weight: normal;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  justify-content: center;
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+  font-size: 0.9em;
+}
+
+.post-footer {
+  margin-top: 60px;
+  padding-top: 30px;
+  border-top: 1px solid var(--color-line-subtle);
+
+  .back-link {
+    margin-top: 30px;
+  }
+}
+
+.post-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.post-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-line-subtle);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color 0.3s;
+
+  &:hover {
+    border-color: var(--color-brand);
+  }
+}
+
+.post-nav-link--next {
+  grid-column: 2;
+  text-align: right;
+}
+
+.post-nav-label {
+  color: var(--color-brand);
+  font-size: 0.75em;
+}
+
+.post-nav-link--prev .post-nav-label::before {
+  content: "← ";
+}
+
+.post-nav-link--next .post-nav-label::after {
+  content: " →";
+}
+
+@media (max-width: 454px) {
+  .post-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-nav-link--next {
+    grid-column: auto;
+  }
+}
+
+.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  margin-top: 80px;
+  padding: 4px 0 4px 20px;
+  overflow-y: auto;
+  border-left: 1px solid var(--color-line-subtle);
+  font-size: 0.85em;
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    ol {
+      padding-left: 1em;
+    }
+  }
+
+  li {
+    margin: 6px 0;
+  }
+
+  a {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 0.3s;
+
+    &:hover {
+      color: var(--color-brand);
+    }
+  }
+}
+
+.toc-title {
+  margin: 0 0 12px;
+  font-size: 0.9em;
+}
+
+@media (max-width: 1099px) {
+  .post-layout {
+    grid-template-columns: minmax(0, var(--text-width));
+  }
+
+  .toc {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Article body (Markdown output)
+// ---------------------------------------------------------------------------
+.prose {
+  font-size: 1.05em;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+
+  // Articles use `#` for their top-level sections
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 2.2em 0 0.8em;
+    font-weight: normal;
+    line-height: 1.5;
+    scroll-margin-top: 24px;
+  }
+
+  h1 {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 1.8em;
+  }
+
+  h2 {
+    padding-left: 0.6em;
+    border-left: 3px solid var(--color-brand);
+    font-size: 1.5em;
+  }
+
+  h3 {
+    font-size: 1.3em;
+  }
+
+  h4 {
+    font-size: 1.15em;
+  }
+
+  h5 {
+    font-size: 1.05em;
+  }
+
+  h6 {
+    font-size: 1em;
+    color: var(--color-text-muted);
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre,
+  table {
+    margin: 0 0 1.4em;
+  }
+
+  a {
+    text-decoration-color: var(--color-brand);
+    text-underline-offset: 0.2em;
+    transition: color 0.3s;
+
+    &:hover {
+      color: var(--color-brand);
+    }
+  }
+
+  ul,
+  ol {
+    padding-left: 1.6em;
+
+    ul,
+    ol {
+      margin-bottom: 0;
+    }
+  }
+
+  // Loose lists wrap each item in <p>
+  li > p {
+    margin: 0;
+  }
+
+  li + li {
+    margin-top: 0.3em;
+  }
+
+  li:has(> input[type="checkbox"]) {
+    list-style: none;
+  }
+
+  li > input[type="checkbox"] {
+    margin: 0 0.5em 0 -1.4em;
+    accent-color: var(--color-brand);
+  }
+
+  blockquote {
+    padding: 0.2em 1em;
+    border-left: 3px solid var(--color-line);
+    color: var(--color-text-muted);
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  hr {
+    margin: 3em 0;
+    border: 0;
+    border-top: 1px solid var(--color-line-subtle);
+  }
+
+  code {
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background-color: rgb(255 255 255 / 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+
+  pre {
+    padding: 16px 20px;
+    overflow-x: auto;
+    border: 1px solid var(--color-line-subtle);
+    border-radius: 6px;
+    line-height: 1.6;
+    overflow-wrap: normal;
+    tab-size: 4;
+
+    code {
+      padding: 0;
+      background: none;
+      font-size: 0.85em;
+    }
+  }
+
+  pre.mermaid {
+    background-color: var(--color-surface);
+    text-align: center;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 0.5em 1em;
+    border: 1px solid var(--color-line-subtle);
+  }
+
+  th {
+    background-color: var(--color-surface);
+    font-weight: normal;
+  }
+
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Content components (templates/components.html)
+// ---------------------------------------------------------------------------
+.alert {
+  --alert-color: var(--color-line);
+
+  margin: 2em 0;
+  padding: 14px 20px;
+  border-left: 3px solid var(--alert-color);
+  border-radius: 0 6px 6px 0;
+  background-color: color-mix(in srgb, var(--alert-color) 14%, transparent);
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.alert-label {
+  margin: 0 0 0.4em;
+  // Lightened for WCAG AA contrast on the tinted background
+  color: color-mix(in srgb, var(--alert-color) 70%, white);
+  font-family: var(--font-krona);
+  font-size: 0.8em;
+  letter-spacing: 0.05em;
+}
+
+.alert--note {
+  --alert-color: #4493f8;
+}
+
+.alert--tip {
+  --alert-color: #3fb950;
+}
+
+.alert--important {
+  --alert-color: #ab7df8;
+}
+
+.alert--warning {
+  --alert-color: #d29922;
+}
+
+.alert--caution {
+  --alert-color: #f85149;
+}
+
+.figure {
+  width: fit-content;
+  max-width: 100%;
+  margin: 2em auto;
+
+  img {
+    display: block;
+    max-height: 100svh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  figcaption {
+    margin-top: 6px;
+    color: var(--color-text-muted);
+    font-size: 0.8em;
+    text-align: center;
+  }
+}
+
+.figure--full {
+  width: 100%;
+
+  img {
+    width: 100%;
+  }
+}
+
+// Links to PDF files (static/js/pdf-links.js)
+.pdf-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-left: 8px;
+  vertical-align: 0.1em;
+  font-size: 0.75em;
+  line-height: 1.4;
+}
+
+.pdf-badge {
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  font-family: var(--font-krona);
+  font-size: 0.85em;
+}
+
+.prose .pdf-action {
+  padding: 2px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  color: var(--color-text);
+  background: none;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+
+  // Not on touch screens, where :hover sticks after a tap
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-brand);
+      color: var(--color-brand);
+    }
+  }
+}
+
+.pdf-viewer {
+  margin: 12px 0;
+  container-type: inline-size;
+}
+
+.pdf-viewer-frame {
+  display: block;
+  width: 100%;
+  // One 16:9 slide at the width of the viewer, plus the viewer's toolbar
+  height: min(calc(56.25cqi + 64px), 80svh);
+  border: 1px solid var(--color-line-subtle);
+  border-radius: 6px;
+  background-color: var(--color-bg-deep);
+}
+
+// ---------------------------------------------------------------------------
+// 404
+// ---------------------------------------------------------------------------
+.error-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 0 var(--gutter);
+  text-align: center;
+}
+
+.error-status {
+  margin: 0;
+  font-size: clamp(4.5em, 25vw, 7em);
+  font-weight: normal;
+  line-height: 1.2;
+}
+
+.error-message {
+  margin: 20px 0;
+  font-size: clamp(1.4em, 6.5vw, 2em);
+}
+
+// ---------------------------------------------------------------------------
+// Print
+// ---------------------------------------------------------------------------
+@media print {
+  :root {
+    color-scheme: light;
+
+    --color-bg: #ffffff;
+    --color-text: #000000;
+    --color-text-muted: #444444;
+    --color-line: #999999;
+    --color-line-subtle: #cccccc;
+  }
+
+  .site-header,
+  .site-footer,
+  .toc,
+  .post-footer,
+  .pdf-actions,
+  .pdf-viewer {
+    display: none;
+  }
+
+  .site-main {
+    padding: 0;
+  }
+
+  .post-layout {
+    display: block;
+  }
+
+  .prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    overflow-wrap: anywhere;
+  }
 }

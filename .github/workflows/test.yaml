@@ -5,10 +5,6 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: blog
-
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -20,4 +16,4 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixpkgs-unstable
       - name: Check Articles
-        run: nix develop --command bash -c "zola check"
+        run: nix develop --command bash -c "python3 og/generate.py && zola check"
