@@ -1,0 +1,44 @@
+{#- Components used by the site templates (shortcode components live in components.html) -#}
+
+{% component post_date(date: string) -%}
+<time datetime="{{ date }}">{{ date | date(format="%Y/%m/%d") }}</time>
+{%- endcomponent post_date %}
+
+{% component tag_list(tags) -%}
+{%- if tags -%}
+<ul class="tag-list" aria-label="タグ">
+  {%- for tag in tags %}
+  <li><a href="{{ get_taxonomy_url(kind='tags', term=tag) | replace(from=' ', to='%20') }}">#{{ tag }}</a></li>
+  {%- endfor %}
+</ul>
+{%- endif -%}
+{%- endcomponent tag_list %}
+
+{% component post_list(pages) -%}
+<ul class="post-list">
+  {%- for page in pages %}
+  <li class="card post-card">
+    <p class="post-card-meta">
+      {{<post_date date={page.date} />}}
+      {%- if page.authors %}<span>{{ page.authors | join(sep=", ") }}</span>{% endif %}
+    </p>
+    <h2 class="post-card-title"><a href="{{ page.permalink }}">{{ page.title }}</a></h2>
+    {%- if page.description %}
+    <p class="post-card-description">{{ page.description }}</p>
+    {%- endif %}
+    {{<tag_list tags={page.taxonomies.tags or []} />}}
+  </li>
+  {%- endfor %}
+</ul>
+{%- endcomponent post_list %}
+
+{% component toc(headers) -%}
+<ol>
+  {%- for header in headers %}
+  <li>
+    <a href="#{{ header.id }}">{{ header.title }}</a>
+    {%- if header.children %}{{<toc headers={header.children} />}}{% endif %}
+  </li>
+  {%- endfor %}
+</ol>
+{%- endcomponent toc %}

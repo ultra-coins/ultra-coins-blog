@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block head %}
+    <meta property="article:published_time" content="{{ page.date }}" />
+    {%- if page.updated %}
+    <meta property="article:modified_time" content="{{ page.updated }}" />
+    {%- endif %}
+    {%- for tag in page.taxonomies.tags or [] %}
+    <meta property="article:tag" content="{{ tag }}" />
+    {%- endfor %}
+    <script type="application/ld+json">
+      {{ {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": page.title,
+        "datePublished": page.date,
+        "dateModified": page.updated or page.date,
+        "author": [{"@type": "Person", "name": author} for author in page.authors],
+        "keywords": page.taxonomies.tags or [],
+        "url": page.permalink,
+        "image": og_image_url,
+        "publisher": {"@type": "Organization", "name": "Ultra-Coins", "url": config.extra.site_url}
+      } | json_encode | replace(from="</", to="<\/") | safe }}
+    </script>
+  {%- if "$$" in page.content or "\\(" in page.content or "\\[" in page.content %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous" onload="renderMathInElement(document.querySelector('.prose'));"></script>
+  {%- endif %}
+{% endblock head %}
+
+{% block content %}
+<div class="post-layout">
+  <article class="post">
+    <header class="post-header">
+      <h1 class="post-title">{{ page.title }}</h1>
+      <p class="post-meta">
+        <span>公開日 {{<post_date date={page.date} />}}</span>
+        {%- if page.updated and page.updated != page.date %}<span>更新日 {{<post_date date={page.updated} />}}</span>{% endif %}
+        {%- if page.authors %}<span>作成者 {{ page.authors | join(sep=", ") }}</span>{% endif %}
+      </p>
+      {{<tag_list tags={page.taxonomies.tags or []} />}}
+    </header>
+
+    <div class="prose">
+      {#- Give task list checkboxes an accessible name -#}
+      {{ page.content
+        | replace(from='<input disabled="" type="checkbox"/>', to='<input disabled="" type="checkbox" aria-label="未完了"/>')
+        | replace(from='<input disabled="" type="checkbox" checked=""/>', to='<input disabled="" type="checkbox" checked="" aria-label="完了"/>')
+        | safe }}
+    </div>
+
+    <footer class="post-footer">
+      {#- Pages are sorted by date: `lower` is the newer one, `higher` the older one -#}
+      {%- if page.lower or page.higher %}
+      <nav class="post-nav" aria-label="前後の記事">
+        {%- if page.higher %}
+        <a class="post-nav-link post-nav-link--prev" href="{{ page.higher.permalink }}" rel="prev">
+          <span class="post-nav-label font-krona">Prev</span>
+          <span>{{ page.higher.title }}</span>
+        </a>
+        {%- endif %}
+        {%- if page.lower %}
+        <a class="post-nav-link post-nav-link--next" href="{{ page.lower.permalink }}" rel="next">
+          <span class="post-nav-label font-krona">Next</span>
+          <span>{{ page.lower.title }}</span>
+        </a>
+        {%- endif %}
+      </nav>
+      {%- endif %}
+      <p class="back-link"><a href="{{ get_url(path='@/_index.md') }}">ブログ記事一覧に戻る</a></p>
+    </footer>
+  </article>
+
+  {%- if page.toc %}
+  <aside class="toc">
+    <nav aria-labelledby="toc-title">
+      <p id="toc-title" class="toc-title font-krona">Contents</p>
+      {{<toc headers={page.toc} />}}
+    </nav>
+  </aside>
+  {%- endif %}
+</div>
+{% endblock content %}
+
+{% block scripts %}
+  {%- if '.pdf"' in page.content %}
+    <script type="module" src="{{ get_url(path='js/pdf-links.js', cachebust=true) }}"></script>
+  {%- endif %}
+  {%- if 'class="mermaid"' in page.content %}
+    <script type="module" src="{{ get_url(path='js/mermaid.js', cachebust=true) }}"></script>
+  {%- endif %}
+{% endblock scripts %}

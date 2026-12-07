@@ -1,30 +1,22 @@
-{% extends "base.html" %} {% block content %}
-<section class="blog-list-page-section">
-  <h1 class="title">ブログ記事一覧</h1>
-  <ul>
-    {%for page in section.pages %}
-    <li>
-      <a class="post-link" href="{{ page.permalink | safe}}">
-        <p class="date">作成日:&ensp;{{ page.date | safe }}</p>
-        <p class="author">
-          執筆者:&ensp;{%for author in page.authors %}{% if loop.last %}{{
-          author | safe }}{% else %}{{ author | safe }},&ensp;{% endif %} {%
-          endfor %}
-        </p>
-        <h2>{{ page.title | safe }}</h2>
-      </a>
-      <p class="tags">
-        {% for tag in page.taxonomies.tags %} {% if loop.last %}
-        <a href="{{ config.base_url }}/tags/{{ tag | safe }}/"
-          >#{{ tag | safe }}</a
-        >
-        {%else %}
-        <a href="{{ config.base_url }}/tags/{{ tag | safe }}/"
-          >#{{ tag | safe }}</a
-        >,&ensp; {% endif %} {% endfor %}
-      </p>
-    </li>
-    {% endfor %}
-  </ul>
-</section>
+{% extends "base.html" %}
+
+{% block head %}
+    <script type="application/ld+json">
+      {{ {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": config.title,
+        "description": config.description,
+        "url": get_url(path="@/_index.md"),
+        "inLanguage": "ja",
+        "publisher": {"@type": "Organization", "name": "Ultra-Coins", "url": config.extra.site_url}
+      } | json_encode | replace(from="</", to="<\/") | safe }}
+    </script>
+{% endblock head %}
+
+{% block content %}
+<div class="container">
+  <h1 class="page-title">ブログ記事一覧</h1>
+  {{<post_list pages={section.pages} />}}
+</div>
 {% endblock content %}

@@ -1,89 +1,52 @@
-{% component note() %}
-<div class="note alert-type">
-  <p class="alert-type-label">NOTE</p>
+{#- Components available in Markdown content. See README.md for usage. -#}
 
-{{ body | safe }}
+{#-
+  Alerts: {% <note> %} ... {% </note> %} (also tip / important / warning / caution)
+  The blank lines around the body let Markdown in the body be rendered.
+-#}
+{% component alert(kind: string, content: string) %}
+<div class="alert alert--{{ kind }}" role="note">
+<p class="alert-label">{{ kind | upper }}</p>
 
-</div>
-{% endcomponent note %}
-
-{% component tip() %}
-<div class="tip alert-type">
-  <p class="alert-type-label">TIP</p>
-
-{{ body | safe }}
+{{ content | safe }}
 
 </div>
-{% endcomponent tip %}
+{% endcomponent alert %}
 
-{% component important() %}
-<div class="important alert-type">
-  <p class="alert-type-label">IMPORTANT</p>
+{% component note() %}{{<alert kind="note" content={body} />}}{% endcomponent note %}
 
-{{ body | safe }}
+{% component tip() %}{{<alert kind="tip" content={body} />}}{% endcomponent tip %}
 
-</div>
-{% endcomponent important %}
+{% component important() %}{{<alert kind="important" content={body} />}}{% endcomponent important %}
 
-{% component warning() %}
-<div class="warning alert-type">
-  <p class="alert-type-label">WARNING</p>
+{% component warning() %}{{<alert kind="warning" content={body} />}}{% endcomponent warning %}
 
-{{ body | safe }}
+{% component caution() %}{{<alert kind="caution" content={body} />}}{% endcomponent caution %}
 
-</div>
-{% endcomponent warning %}
-
-{% component caution() %}
-<div class="caution alert-type">
-  <p class="alert-type-label">CAUTION</p>
-
-{{ body | safe }}
-
-</div>
-{% endcomponent caution %}
-
+{#- Mermaid diagram: {% <mermaid> %} ... {% </mermaid> %} -#}
 {% component mermaid() %}
-<pre class="mermaid">
-  {{ body }}
-</pre>
+<pre class="mermaid">{{ body | trim | escape_html }}</pre>
 {% endcomponent mermaid %}
 
-{% component image(path: string, width: integer = 0, height: integer = 0, caption: string = "") %}
-{# body #} {% if width and height %} {# for custom image #} {# width: true,
-height: true #} {% set image = resize_image(path=path, height=height,
-width=width, op="fill", format="webp", quality=75) %}
-<div class="img-box">
-  <img
-    src="{{ image.url | safe }}"
-    style="max-width: 100%; max-height: 100svh"
-  />
-</div>
-{% elif width %} {# for horizontal image (sub function) #} {# width: true,
-height: false #} {% set image = resize_image(path=path, width=width,
-op="fit_width", format="webp", quality=75) %}
-<div class="img-box">
-  <img
-    src="{{ image.url | safe }}"
-    style="max-width: 100%; max-height: 100svh"
-  />
-</div>
-{% elif height %} {# for vertical image #} {# width: false, height: true #} {%
-set image = resize_image(path=path, height=height, op="fit_height",
-format="webp", quality=75) %}
-<div class="img-box">
-  <img
-    src="{{ image.url | safe  }}"
-    style="max-width: 100%; max-height: 100svh"
-  />
-</div>
-{% else %} {# for horizontal image (main function) #} {# width: false, height:
-false #} {% set image = resize_image(path=path, width=2000, op="fit_width",
-format="webp", quality=75) %}
-<div class="img-box">
-  <img src="{{ image.url | safe }}" width="100%" />
-</div>
-{% endif %} {# caption #} {% if caption %}
-<p class="caption">{{ caption | safe }}</p>
-{% endif %}
+{#-
+  Image: {{ <image path="/content/xxx/image.jpg" /> }}
+  - width + height : crop to exactly that size
+  - width only     : fit to width
+  - height only    : fit to height
+  - neither        : fit to 2000px width, shown at the full content width
+  - caption        : shown under the image (also used as alt text unless `alt` is given)
+-#}
+{% component image(path: string, width: integer = 0, height: integer = 0, caption: string = "", alt: string = "") %}
+{%- set full = not width and not height -%}
+{%- if width and height %}{% set op = "fill" %}
+{%- elif height %}{% set op = "fit_height" %}
+{%- else %}{% set op = "fit_width" %}
+{%- endif -%}
+{%- set image = resize_image(path=path, width=2000 if full else width, height=height, op=op, format="webp", quality=75) -%}
+<figure class="figure{% if full %} figure--full{% endif %}">
+<img src="{{ image.url }}" width="{{ image.width }}" height="{{ image.height }}" alt="{{ alt or caption }}" loading="lazy" decoding="async" />
+{%- if caption %}
+<figcaption>{{ caption | safe }}</figcaption>
+{%- endif %}
+</figure>
 {% endcomponent image %}

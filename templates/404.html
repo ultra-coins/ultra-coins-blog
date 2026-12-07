@@ -1,11 +1,9 @@
-{% extends "base.html" %} {% block content %}
-<section class="error-page-section">
-  <div>
-    <h1 class="statuscode krona-one-regular">404</h1>
-    <p class="status-message krona-one-regular">Page Not Found</p>
-    <a href="{{ config.base_url }}/">
-      <p class="error-page-a krona-one-regular">Go back to home</p>
-    </a>
-  </div>
-</section>
+{% extends "base.html" %}
+
+{% block content %}
+<div class="error-page font-krona">
+  <h1 class="error-status">404</h1>
+  <p class="error-message">Page Not Found</p>
+  <a href="{{ get_url(path='@/_index.md') }}">Go back to home</a>
+</div>
 {% endblock content %}

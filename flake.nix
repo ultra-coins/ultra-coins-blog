@@ -18,8 +18,12 @@
           mkShell {
             buildInputs = [
               zola
+              agent-browser
+              # og/generate.py (OGP images of articles)
+              (python3.withPackages (ps: [ ps.pillow ]))
             ];
           };
       }
     );
 }
+

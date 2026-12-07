@@ -31,23 +31,23 @@ Ultra-Coins総会 2025のページです。
   - 資料: [Ultra-Coins 25年度の活動について](activity.pdf)
 
 - 部屋の諸々について
-    - 発表者: 間瀬bb
-    - 内容: 部屋の模様変えや鍋などについて
+  - 発表者: 間瀬bb
+  - 内容: 部屋の模様変えや鍋などについて
 
 - サイト及びブログのデプロイとロゴの作成
-    - 発表者: Myxogastria0808
-    - 内容: サイト及びブログのデプロイとロゴの作成について
-    - 資料: [Ultra-CoinsのWebsite及びBlogの作成](website-blog-logo.pdf)
+  - 発表者: Myxogastria0808
+  - 内容: サイト及びブログのデプロイとロゴの作成について
+  - 資料: [Ultra-CoinsのWebsite及びBlogの作成](website-blog-logo.pdf)
 
 - ラックサーバーを買ったことなど
-    - 発表者: reversed_R、appare45、Myxogastria0808
-    - 内容: ラックサーバーを購入したことについて
-    - 資料: [ラックサーバー購入について](rack-server.pdf)
+  - 発表者: reversed_R、appare45、Myxogastria0808
+  - 内容: ラックサーバーを購入したことについて
+  - 資料: [ラックサーバー購入について](rack-server.pdf)
 
 - OSSミラーをやっています
-    - 発表者: motorailgun
-    - 内容: OSSミラーについて
-    - 資料: [OSSミラーをやっています](oss-mirror.pdf)
+  - 発表者: motorailgun
+  - 内容: OSSミラーについて
+  - 資料: [OSSミラーをやっています](oss-mirror.pdf)
 
 - ENTERNET 2024 - 2025
-    - 発表者: ENTERNET 研究会 大本
+  - 発表者: ENTERNET 研究会 大本
