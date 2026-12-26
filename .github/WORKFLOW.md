@@ -4,7 +4,7 @@
 
 | workflow | 役割 | 起動する条件 |
 | -------- | ---- | ------------ |
-| [`test`](workflows/test.yaml) | 記事・ビルド・Docker イメージの確認 | `main` への PR と push、手動 |
+| [`test`](workflows/test.yaml) | 記事・ビルド・ブラウザでの表示・Docker イメージの確認 | `main` への PR と push、手動 |
 | [`deploy`](workflows/deploy.yaml) | Docker イメージを GHCR に push し、`release` ブランチを更新 | `main` への push、手動、`flake-update` の最後 |
 | [`flake-update`](workflows/flake-update.yaml) | `flake.lock` と `Dockerfile` の Zola を更新 | 毎週水曜 12:00 (JST)、手動 |
 
@@ -12,6 +12,7 @@
 
 - `check` (**必須チェック**)
   - OGP 画像の生成、`zola check --skip-external-links`、`zola build` を実行します。
+  - [`scripts/smoke-test.sh`](../scripts/smoke-test.sh) で、サイトマップの全ページをブラウザ ([agent-browser](https://github.com/vercel-labs/agent-browser)) で開き、CSS・画像・数式 (KaTeX)・図 (mermaid)・PDF リンクのボタンが表示されるか確認します。存在しないページが 404 になることも確認します。
   - Docker イメージをビルドして起動し、ページと OGP 画像を取得できるか確認します (イメージは push しません)。
 - `external-links` (必須ではない)
   - 外部リンクも含めて `zola check` を実行します。
@@ -23,7 +24,7 @@
 ## 自動更新
 
 どの更新も、`check` が成功した場合だけ `main` に入り、そのまま本番にデプロイされます。
-`check` では、見た目の崩れまでは検知できません。
+`check` では、CSS や図が読み込まれないことは検知できますが、レイアウトの崩れまでは検知できません。
 また、`docker/login-action` はデプロイでしか使わないので、不具合があっても merge 後のデプロイで初めてわかります (デプロイが失敗しても、本番は前の版のまま動き続けます)。
 
 ### Renovate
@@ -54,6 +55,17 @@ CI (`flake.lock`) と本番 (`Dockerfile`) の Zola を、同じバージョン�
 
 `GITHUB_TOKEN` による push や merge では、ほかの workflow の push トリガーが起動しません。そのため、`test` と `deploy` を明示的に起動しています。
 
+## 表示の確認を手元で実行する
+
+Chrome か Chromium が必要です。
+
+```shell
+nix develop --command scripts/smoke-test.sh
+```
+
+本番と同じ `/blog` 配下で配信して確認します。記事を増やすと、自動で確認の対象に入ります。
+`/sample/` の記事に数式と図があることを前提にしているので、この記事を消したり URL を変えたりする場合は、`scripts/smoke-test.sh` も直してください。
+
 ## 必要な GitHub の設定
 
 リポジトリのファイルには含まれない設定です。変えると自動更新が止まることがあります。
@@ -75,6 +87,7 @@ CI (`flake.lock`) と本番 (`Dockerfile`) の Zola を、同じバージョン�
 | 状況 | 対応 |
 | ---- | ---- |
 | Renovate の PR が開いたまま | `check` が失敗していれば原因を直します。成功していれば、手動で merge する種類の更新か確認します |
+| `check` の Smoke Test が失敗した | ログの `FAIL` の行と、その下に出る原因を確認します。KaTeX と mermaid は CDN (jsDelivr) から読み込むので、CDN の障害でも失敗します。その場合は、時間をおいて再実行してください |
 | `flake-update` が失敗した | `main` は変わらず、翌週また実行されます。続く場合は、Actions のログを確認してください |
 | `flake-update` の PR に、ジョブのない `test` の失敗が残っている | `flake-update` 自体が成功していれば、対応は不要です |
 | `flake-update` が定期実行されない | 60 日間リポジトリに活動がないと、GitHub が定期実行を止めます。Actions の画面から再開してください |

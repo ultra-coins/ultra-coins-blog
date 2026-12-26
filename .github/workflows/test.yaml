@@ -15,6 +15,7 @@ jobs:
   # job name.
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -24,6 +25,10 @@ jobs:
           nix_path: nixpkgs=channel:nixpkgs-unstable
       - name: Check Articles
         run: nix develop --command bash -c "python3 og/generate.py && zola check --skip-external-links && zola build"
+      - name: Smoke Test
+        env:
+          AGENT_BROWSER_ARGS: --no-sandbox # Ubuntu runners block the sandbox of Chromium
+        run: nix develop --command scripts/smoke-test.sh
       # Same image as the deploy workflow, but not pushed
       - name: Build Container
         uses: docker/build-push-action@v7
