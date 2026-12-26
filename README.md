@@ -1,5 +1,14 @@
 # Ultra-Coins の Blog
 
+[![deploy](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/deploy.yaml/badge.svg?branch=main)](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/deploy.yaml)
+[![test](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/test.yaml/badge.svg)](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/test.yaml)
+
+[![Zola](https://img.shields.io/badge/Zola-000000?logo=zola&logoColor=white)](https://www.getzola.org/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)](https://nginx.org/)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Nix](https://img.shields.io/badge/Nix-5277C3?logo=nixos&logoColor=white)](https://nixos.org/)
+
 このレポジトリは、Ultra-Coins のブログとして機能します。
 
 ブログは、[Zola](https://www.getzola.org/) という SSG(静的サイトジェネレータ)を使用しています。
