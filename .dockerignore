@@ -15,6 +15,7 @@ COPYING
 Dockerfile
 flake.lock
 flake.nix
+lefthook.yml
 README.md
 renovate.json
 TAG_LIST.md
