@@ -1,0 +1,109 @@
+name: flake-update
+
+# Updates flake.lock every week, and the Zola image in the Dockerfile to the
+# Zola version it provides, so that CI and production build with the same
+# version. The update reaches main through a pull request, only if the required
+# check job of the test workflow passes on it, and is then deployed.
+on:
+  schedule:
+    - cron: "0 3 * * 3" # Wednesday 12:00 JST
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: flake-update
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # push the update and merge it
+      pull-requests: write # open the pull request
+      actions: write # start the test and deploy workflows
+      statuses: write # report the test result
+    env:
+      BRANCH: flake-update
+      TITLE: "chore: update flake.lock and Zola"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Nix
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - name: Update flake.lock and the Zola image
+        id: update
+        run: |
+          nix flake update
+          # Only evaluate the version: do not run new binaries in this job, which
+          # has write access.
+          version=$(nix eval --raw --inputs-from . nixpkgs#zola.version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sed -i "s|^FROM ghcr.io/getzola/zola:.* AS builder$|FROM ghcr.io/getzola/zola:v$version AS builder|" Dockerfile
+          grep -qxF "FROM ghcr.io/getzola/zola:v$version AS builder" Dockerfile
+          if git diff --quiet -- flake.lock Dockerfile; then
+            echo "flake.lock and the Zola image are up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$TITLE" -- flake.lock Dockerfile
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Pushes with the token of a workflow do not start other workflows, so
+      # start the tests explicitly.
+      - name: Test the update
+        id: test
+        if: steps.update.outputs.sha
+        env:
+          SHA: ${{ steps.update.outputs.sha }}
+        run: |
+          gh workflow run test.yaml --ref "$BRANCH"
+          for _ in $(seq 20); do
+            sleep 6
+            id=$(gh run list --workflow test.yaml --commit "$SHA" --event workflow_dispatch --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$id" ]; then break; fi
+          done
+          if [ -z "$id" ]; then echo "::error::the test workflow did not start"; exit 1; fi
+          # Look only at the required job: external-links may fail for reasons
+          # unrelated to the update.
+          job() { gh run view "$id" --json jobs --jq ".jobs[] | select(.name == \"check\") | .$1"; }
+          while [ "$(job status)" != completed ]; do sleep 15; done
+          conclusion=$(job conclusion)
+          echo "check in run $id: $conclusion"
+          [ "$conclusion" = success ]
+          echo "url=$(job url)" >> "$GITHUB_OUTPUT"
+      # The ruleset of main ignores checks of workflow_dispatch runs, so report
+      # the result as a commit status. This step runs only if the check passed.
+      - name: Report the result
+        if: steps.update.outputs.sha
+        env:
+          SHA: ${{ steps.update.outputs.sha }}
+          URL: ${{ steps.test.outputs.url }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=success \
+            -f context=check -f target_url="$URL" -f description="Passed in the test workflow"
+      # main accepts changes only through pull requests.
+      - name: Merge the update into main
+        if: steps.update.outputs.sha
+        env:
+          SHA: ${{ steps.update.outputs.sha }}
+          URL: ${{ steps.test.outputs.url }}
+        run: |
+          pr=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -z "$pr" ]; then
+            pr=$(gh pr create --head "$BRANCH" --base main --title "$TITLE" \
+              --body "Automatic update by the flake-update workflow. Test: $URL")
+          fi
+          # GitHub needs a moment to compute whether a new pull request is mergeable.
+          for _ in $(seq 10); do
+            sleep 6
+            if gh pr merge "$pr" --merge --match-head-commit "$SHA"; then exit 0; fi
+          done
+          echo "::error::could not merge $pr"
+          exit 1
+      # Merges with the token of a workflow do not start the deploy workflow either.
+      - name: Deploy
+        if: steps.update.outputs.sha
+        run: gh workflow run deploy.yaml --ref main

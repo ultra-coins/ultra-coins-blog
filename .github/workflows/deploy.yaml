@@ -20,7 +20,7 @@ jobs:
         with:
           nix_path: nixpkgs=channel:nixpkgs-unstable
       - name: Check Articles
-        run: nix develop --command bash -c "zola check"
+        run: nix develop --command zola check --skip-external-links
   container:
     needs: check
     runs-on: ubuntu-latest
