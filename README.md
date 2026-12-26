@@ -2,7 +2,6 @@
 
 [![deploy](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/deploy.yaml/badge.svg?branch=main)](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/deploy.yaml)
 [![test](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/test.yaml/badge.svg?branch=main)](https://github.com/ultra-coins/ultra-coins-blog/actions/workflows/test.yaml)
-
 [![Zola](https://img.shields.io/badge/Zola-000000?logo=zola&logoColor=white)](https://www.getzola.org/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![nginx](https://img.shields.io/badge/nginx-009639?logo=nginx&logoColor=white)](https://nginx.org/)
