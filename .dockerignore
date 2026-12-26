@@ -5,6 +5,7 @@
 assets/
 public/
 release/
+scripts/
 themes/
 .dockerignore
 .envrc

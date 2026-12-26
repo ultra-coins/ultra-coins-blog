@@ -248,6 +248,7 @@ Zola 0.23 (`flake.nix` / `Dockerfile` でバージョンを管理しています
 ├── assets/              # README 用の画像
 ├── Dockerfile           # 本番用イメージ (OGP 画像の生成 → Zola でビルド → nginx で配信)
 ├── compose.yaml         # ローカルで Docker イメージを確認するための設定
+├── scripts/smoke-test.sh # 全ページの表示をブラウザで確認するスクリプト (CI でも実行されます)
 ├── release/             # 本番環境 (Traefik 配下) 用の compose ファイル
 ├── nginx/nginx.conf     # コンテナ内の nginx の設定 (/blog 配下での配信に対応)
 ├── og/

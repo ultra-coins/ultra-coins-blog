@@ -18,7 +18,10 @@
           mkShell {
             buildInputs = [
               zola
+              # scripts/smoke-test.sh
               agent-browser
+              static-web-server
+              curl
               # og/generate.py (OGP images of articles)
               (python3.withPackages (ps: [ ps.pillow ]))
             ];
