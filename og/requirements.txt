@@ -1,2 +1,2 @@
 # Dependencies of og/generate.py (pinned for reproducible images; updated by Renovate)
-pillow==12.3.0
+pillow==13.0.0
