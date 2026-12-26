@@ -439,6 +439,25 @@ ultra-coins-logo の `ultra-coins-square-black-background.svg` から作成し�
   - トップページは `WebSite`、記事ページは `BlogPosting` です。
 - `author`, `color-scheme`, `theme-color`, `format-detection`
 
+## 依存関係の自動更新
+
+どの更新も、`test` workflow の `check` ジョブ (記事のチェック・ビルド・Docker イメージの起動確認) が成功した場合だけ `main` に入り、そのまま本番にデプロイされます。
+
+| 対象 | 仕組み | タイミング (JST) |
+| ---- | ------ | ---------------- |
+| GitHub Actions、`Dockerfile` のイメージ、`og/requirements.txt` | Renovate (公開から 7 日経過後に自動 merge) | 毎日 0 時台 |
+| `flake.lock` と `Dockerfile` の Zola のバージョン | `flake-update` workflow | 毎週水曜 12:00 |
+
+以下の場合は、手動で対応してください。
+
+- `check` が失敗した Renovate の PR
+- `docker/login-action` と `s0/git-publish-subdir-action` の更新 PR (デプロイでしか使わず、PR の CI では確認できないため)
+- 同じバージョンのまま SHA だけが変わる `digest` の PR (中身を確認してから merge)
+- `flake-update` が失敗し続けているとき
+
+> [!WARNING]
+> `check` は `main` の必須チェックです。ジョブ名を変える場合は、ruleset と `flake-update.yaml` も合わせて変更してください。
+
 ## DeepWiki
 
 > [!WARNING]
