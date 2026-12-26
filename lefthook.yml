@@ -1,0 +1,19 @@
+# Checks before each commit. The hook is installed by `nix develop`, which also
+# provides the tools.
+pre-commit:
+  commands:
+    fmt:
+      glob: "*.nix"
+      run: nixfmt {staged_files}
+      stage_fixed: true
+    shellcheck:
+      glob: "*.sh"
+      run: shellcheck {staged_files}
+    actionlint:
+      glob: ".github/workflows/*.yaml"
+      run: actionlint {staged_files}
+    # Same as the check job of the test workflow
+    build:
+      run: python3 og/generate.py && zola check --skip-external-links && zola build
+    gitleaks:
+      run: gitleaks git --pre-commit --staged --redact --no-banner

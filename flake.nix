@@ -24,9 +24,19 @@
               curl
               # og/generate.py (OGP images of articles)
               (python3.withPackages (ps: [ ps.pillow ]))
+              # lefthook.yml (checks before each commit)
+              lefthook
+              nixfmt
+              shellcheck
+              actionlint
+              gitleaks
             ];
+            shellHook = ''
+              if [ -z "''${CI:-}" ] && [ -f lefthook.yml ]; then
+                lefthook install >/dev/null
+              fi
+            '';
           };
       }
     );
 }
-
