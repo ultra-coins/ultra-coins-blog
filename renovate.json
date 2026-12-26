@@ -23,9 +23,9 @@
       "automerge": true
     },
     {
-      "description": "Used only by the deploy workflow, so the required check cannot test them",
+      "description": "Follows a branch and writes to the repository in the deploy workflow, so review its updates",
       "matchManagers": ["github-actions"],
-      "matchPackageNames": ["docker/login-action", "s0/git-publish-subdir-action"],
+      "matchPackageNames": ["s0/git-publish-subdir-action"],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "automerge": false
     },

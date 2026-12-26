@@ -24,6 +24,7 @@
 
 どの更新も、`check` が成功した場合だけ `main` に入り、そのまま本番にデプロイされます。
 `check` では、見た目の崩れまでは検知できません。
+また、`docker/login-action` はデプロイでしか使わないので、不具合があっても merge 後のデプロイで初めてわかります (デプロイが失敗しても、本番は前の版のまま動き続けます)。
 
 ### Renovate
 
@@ -33,8 +34,8 @@
 | ---------- | ---- |
 | GitHub Actions、`Dockerfile` のイメージ、`og/requirements.txt` の major / minor / patch | 公開から 7 日後に自動 merge |
 | GitHub Actions の SHA 固定 (`pinDigest`) | 自動 merge |
-| `docker/login-action`、`s0/git-publish-subdir-action` の major / minor / patch | 手動で merge (デプロイでしか使わず、`check` で確認できないため) |
 | 同じバージョンのまま SHA だけが変わる更新 (`digest`) | 手動で merge (タグが差し替えられた可能性があるため) |
+| `s0/git-publish-subdir-action` | 手動で merge (バージョンではなく `develop` ブランチを参照しているので、更新は `digest` として届く) |
 | `Dockerfile` の Zola | 対象外 (`flake-update` が更新) |
 
 セキュリティ更新は、時間帯や 7 日の待機に関係なく届くことがあります。
